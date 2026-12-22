@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en" id="top">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' file:;style-src 'self' file:;img-src 'self' data:;connect-src 'none';object-src 'none';base-uri 'none';form-action 'none'">
+<title>ReproAnchor · From issue reports to regression tests</title>
+<meta name="description" content="An interactive research page for single-candidate reproduction tests. Inspect three recorded runs and local SWT-Bench results.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23134247'/%3E%3Cpath d='M5 21h9l4-9 5 17 4-8h8' fill='none' stroke='%23e6f7eb' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="project.css">
+<script src="demo.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#demo">Skip to the recorded examples</a>
+<header><div class="wrap nav">
+<a class="brand" href="#top"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M2 10V4h7M23 4h7v6M2 22v6h7M23 28h7v-6M7 16h5l3-6 4 12 2-6h4" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/></svg>ReproAnchor</a>
+<nav aria-label="Page sections"><a href="#abstract">Abstract</a><a href="#method">Method</a><a href="#demo">Demo</a><a href="#results">Results</a><a href="#analysis">Analysis</a></nav>
+</div></header>
+<main class="wrap">
+<section class="hero">
+<p class="eyebrow">Software testing &nbsp; / &nbsp; SWT-Bench</p>
+<h1>ReproAnchor</h1>
+<p class="subtitle">From issue reports to executable regression tests</p>
+<p class="deck">What did the user expect? What actually failed? ReproAnchor connects a report to a testable claim, then checks the failure on the unfixed code.</p>
+<div class="actions"><a class="btn" href="#demo">Explore three runs <span aria-hidden="true">↓</span></a><a class="btn ghost" href="#results">Local results</a></div>
+</section>
+<section class="intro" aria-label="An example from Sphinx">
+<div class="strip"><span>Example &nbsp; / &nbsp; Sphinx</span><a href="#demo-sphinx">Replay the run ↘</a></div>
+<div class="triptych">
+<div><small>Reported behavior</small><p>A tuple with one item should keep its trailing comma.</p></div>
+<div><small>Generated check</small><code>assert unparse(node)<br> &nbsp; == "(1,)"</code></div>
+<div><small>Observed result</small><div class="diff"><span class="bad">(1)</span> <span aria-hidden="true">→</span> <span class="good">(1,)</span></div><p class="light">Before fix &nbsp; / &nbsp; After fix</p></div>
+</div>
+</section>
+<section id="abstract" class="block narrow">
+<h2>Abstract</h2>
+<p>Bug reports mix examples, symptoms and expectations. A generated test can fail for an unrelated reason, such as a missing fixture. ReproAnchor separates the expected behavior from the evidence that a test reached it. The agent inspects the repository, records an observation to check, writes a test and reviews the result. It can keep the module, remove unrelated tests or revise it. When the first stage returns no usable patch, a later stage can still supply one. Each issue receives at most one final patch.</p>
+</section>
+<section id="method" class="block">
+<div class="section-title"><p class="eyebrow">01 &nbsp; / &nbsp; Method</p><h2>How a report becomes a test</h2></div>
+<div class="steps">
+<article><span>01</span><h3>Read the report</h3><p>Identify the operation, inputs and expected result. Inspect the unfixed repository for examples and constraints.</p></article>
+<article><span>02</span><h3>Plan an observation</h3><p>Specify what a test would have to read or compare. Keep the reported expectation separate from a guess about faulty behavior.</p></article>
+<article><span>03</span><h3>Execute and review</h3><p>Run the test and inspect which checks executed. Revise the module when needed and retain one final test patch.</p></article>
+</div>
+</section>
+<section id="demo" class="block">
+<div class="section-title"><p class="eyebrow">02 &nbsp; / &nbsp; Interactive demo</p><h2>Trace a recorded run</h2></div>
+<p class="lead">Inspect the same three issues featured in the <a href="https://neverwinhao.github.io/DPIAgent/demo/" rel="noreferrer">DPIAgent demo</a>. The observations, decisions and patches below come from ReproAnchor. These examples illustrate the process. They do not estimate success rates.</p>
+<noscript>Enable JavaScript to explore the three recorded runs.</noscript>
+<div id="explorer" hidden>
+<div id="cases" class="pills" role="group" aria-label="Choose a recorded issue"></div>
+<div class="board">
+<div class="casehead"><div><div id="task" class="mono"></div><h3 id="case-title"></h3></div><a id="base" rel="noreferrer">Base commit ↗</a></div>
+<div class="stagegrid"><div id="stages" role="group" aria-label="Choose a stage"></div>
+<article id="step"><div class="line"><span class="mono" id="counter"></span><span id="badge"></span></div><div id="body" aria-live="polite"></div></article>
+</div>
+<div class="controls"><button type="button" id="play">▶ Play</button><progress id="meter" value="1" max="5" aria-label="Replay position"></progress><button type="button" id="prev" aria-label="Previous stage">←</button><button type="button" id="next" aria-label="Next stage">→</button></div>
+<details id="artifact"><summary>Inspect the submitted test patch</summary><pre tabindex="0" id="patch"></pre><button type="button" id="save">Download this patch ↓</button></details>
+</div>
+<p class="note">Steps are summaries of recorded events. Playback uses illustrative timing. The reference fix was used only during evaluation. Treat generated tests as untrusted code.</p>
+</div>
+</section>
+<section id="results" class="block">
+<div class="section-title"><p class="eyebrow">03 &nbsp; / &nbsp; Results</p><h2>Local SWT-Bench evaluation</h2></div>
+<figure><figcaption>Resolved issues in unit test mode <span>ReproAnchor · single candidate</span></figcaption>
+<div class="barrow"><strong>Verified</strong><div class="track"><div class="bar verified"></div></div><div class="figval"><b>86.14%</b><small>373 / 433</small></div></div>
+<div class="barrow"><strong>Lite</strong><div class="track"><div class="bar lite"></div></div><div class="figval"><b>76.09%</b><small>210 / 276</small></div></div>
+</figure>
+<p class="note">Local recheck with each split’s own exclusions. Blank predictions count as failures. The default reporting utility combines exclusion lists, omitting two more Lite reports and yielding 209 / 276 (75.72%). These results have no leaderboard certification.</p>
+</section>
+<section id="analysis" class="block narrow">
+<h2>What counts as success?</h2>
+<p>For a test to expose a regression, it should fail before a fix and pass afterwards. SWT-Bench compares test outcomes with a base run. A new failure that persists after the fix can invalidate an otherwise useful module. A test that starts failing only after the fix can do the same.</p>
+<p>Across the two splits, 88 issues overlap. The recheck found a new fail-to-pass transition on 520 of the 621 distinct issues. Of these, 514 met the full success criterion. The issues were used during development, so these results leave generalization to new issues open.</p>
+</section>
+</main>
+<footer><div class="wrap nav"><a class="brand" href="#top">ReproAnchor</a><nav aria-label="Related resources"><a href="https://swtbench.com/?results=verified" rel="noreferrer">SWT-Bench ↗</a><a href="https://github.com/logic-star-ai/swt-bench/tree/be12d4c8e7a5315a6bd60b0cad72736e96a4af3e" rel="noreferrer">Evaluator ↗</a><a href="#top">Top ↑</a></nav></div></footer>
+</body>
+</html>
